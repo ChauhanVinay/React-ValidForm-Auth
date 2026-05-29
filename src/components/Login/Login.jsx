@@ -1,34 +1,26 @@
-// Write your code at relevant places in the code below:
-
-import React, { useState, useReducer } from "react";
+import React, { useState, useEffect, useReducer } from "react";
 
 import Card from "../UI/Card/Card";
 import classes from "./Login.module.css";
 import Button from "../UI/Button/Button";
 
 const emailReducer = (state, action) => {
-  if(action.type === "USER_INPUT") {
-    return { value: action.payload,
-    isValid: action.payload.includes("@")
-    };
+  if (action.type === "USER_INPUT") {
+    return { value: action.payload, isValid: action.payload.includes("@") };
   }
-  if(action.type === "INPUT_BLUR") {
-    return { value: state.value,
-    isValid: state.value.includes("@")  
-    };
+  if (action.type === "INPUT_BLUR") {
+    return { value: state.value, isValid: state.value.includes("@") };
   }
-  return { value: "", isValid: false};
+  return { value: "", isValid: false };
 };
 
 const passwordReducer = (state, action) => {
-  if(action.type === "USER_INPUT") {
-    return { value: action.payload,
-      isValid: action.payload.trim().length > 6 };
-    }
-    if(action.type === "INPUT_BLUR") {
-      return { value: state.value,
-        isValid: state.value.trim().length > 6};
-    }
+  if (action.type === "USER_INPUT") {
+    return { value: action.payload, isValid: action.payload.trim().length > 6 };
+  }
+  if (action.type === "INPUT_BLUR") {
+    return { value: state.value, isValid: state.value.trim().length > 6 };
+  }
   return { value: "", isValid: false };
 };
 
@@ -40,40 +32,40 @@ const Login = (props) => {
     isValid: null,
   });
 
-
-  const emailChangeHandler = (event) => {
-    dispatchEmail({ type: "USER_INPUT",
-      payload: event.target.value
-    });
-    setFormIsValid(
-      event.target.value.includes("@") && enteredPassword.trim().length > 6
-    );
-  };
-
- const [passwordState, dispatchPassword] = useReducer(passwordReducer, {
+  const [passwordState, dispatchPassword] = useReducer(passwordReducer, {
     value: "",
     isValid: null,
   });
 
- const passwordChangeHandler = (event) => {
+  const { isValid: emailIsValid } = emailState;
+  const { isValid: passwordIsValid } = passwordState;
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      console.log("Checking form validity...");
+      setFormIsValid(emailIsValid && passwordIsValid);
+    }, 500);
+
+    return () => {
+      console.log("CLEANUP");
+      clearTimeout(timer);
+    };
+  }, [emailIsValid, passwordIsValid]);
+
+  const emailChangeHandler = (event) => {
+    dispatchEmail({ type: "USER_INPUT", payload: event.target.value });
+  };
+
+  const passwordChangeHandler = (event) => {
     dispatchPassword({ type: "USER_INPUT", payload: event.target.value });
-
-    setFormIsValid(
-    emailState.isValid && event.target.value.trim().length > 6
-    );
-
   };
 
   const validateEmailHandler = () => {
-    dispatchEmail({ type:
-      "INPUT_BLUR"
-    });
+    dispatchEmail({ type: "INPUT_BLUR" });
   };
 
   const validatePasswordHandler = () => {
-    dispatchPassword({
-      type: "INPUT_BLUR"
-    });
+    dispatchPassword({ type: "INPUT_BLUR" });
   };
 
   const submitHandler = (event) => {
@@ -86,7 +78,7 @@ const Login = (props) => {
       <form onSubmit={submitHandler}>
         <div
           className={`${classes.control} ${
-            emailIsValid === false ? classes.invalid : ""
+            emailState.isValid === false ? classes.invalid : ""
           }`}
         >
           <label htmlFor="email">E-Mail</label>
@@ -100,7 +92,7 @@ const Login = (props) => {
         </div>
         <div
           className={`${classes.control} ${
-            passwordIsValid === false ? classes.invalid : ""
+            passwordState.isValid === false ? classes.invalid : ""
           }`}
         >
           <label htmlFor="password">Password</label>
